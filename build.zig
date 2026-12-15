@@ -1,4 +1,5 @@
 const std = @import("std");
+const Translator = @import("translate_c").Translator;
 const Build = std.Build;
 const builtin = @import("builtin");
 
@@ -74,9 +75,8 @@ const TranslateCOptions = struct {
 };
 
 fn translateC(b: *std.Build, options: TranslateCOptions) ?std.Build.LazyPath {
-    const dep_translate_c = b.lazyDependency("translate_c", .{}) orelse return null;
-    const mod_translate_c = b.lazyImport(@This(), "translate_c") orelse return null;
-    const tc: mod_translate_c.Translator = .init(dep_translate_c, .{
+    const dep_translate_c = b.dependency("translate_c", .{});
+    const tc: Translator = .init(b, dep_translate_c, .{
         .c_source_file = options.root_source_file,
         .target = options.target,
         .optimize = options.optimize,
