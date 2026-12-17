@@ -4256,6 +4256,10 @@ void ImGui::RenderNavCursor(const ImRect& bb, ImGuiID id, ImGuiNavRenderCursorFl
     {
         const float distance = (float)(int)(3.0f + thickness * 0.5f);
         display_rect.Expand(ImVec2(distance, distance));
+        // Spine: the ring sits `distance` outside the item, so its corners need that much more radius to run
+        // parallel to the item's; with the item's own radius they look tighter than the item (square-ish).
+        if (rounding > 0.0f)
+            rounding += distance;
         bool fully_visible = window->ClipRect.Contains(display_rect);
         if (!fully_visible)
             window->DrawList->PushClipRect(display_rect.Min, display_rect.Max);
